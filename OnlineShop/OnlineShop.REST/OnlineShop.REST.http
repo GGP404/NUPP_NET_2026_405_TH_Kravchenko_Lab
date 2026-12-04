@@ -1,0 +1,153 @@
+@host = http://localhost:5101
+@customerEmail = customer.lab5@example.com
+@customerPassword = ShopLab5!Password
+@managerEmail = manager.lab5@example.com
+@managerPassword = ShopLab5!Password
+@adminEmail = {{adminEmail}}
+@adminPassword = {{adminPassword}}
+@customerToken = {{customerToken}}
+@managerToken = {{managerToken}}
+@adminToken = {{adminToken}}
+@managerUserId = {{managerUserId}}
+@customerId = {{customerId}}
+@refreshToken = {{refreshToken}}
+
+### 1. Public read: no token required
+GET {{host}}/api/products?page=1&pageSize=10
+Accept: application/json
+
+### 2. Built-in Identity registration endpoint (creates an Identity account)
+POST {{host}}/api/identity/register
+Content-Type: application/json
+
+{
+  "email": "builtin.lab5@example.com",
+  "password": "ShopLab5!Password"
+}
+
+### 2. Register a regular customer (the custom route assigns Customer role)
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{customerEmail}}",
+  "password": "{{customerPassword}}",
+  "displayName": "Lab 5 Customer"
+}
+
+### 3. Built-in Identity login; copy accessToken from the response as customerToken
+POST {{host}}/api/identity/login
+Content-Type: application/json
+
+{
+  "email": "{{customerEmail}}",
+  "password": "{{customerPassword}}"
+}
+
+### 4. No token -> expected 401
+POST {{host}}/api/products
+Content-Type: application/json
+
+{
+  "name": "Unauthenticated product",
+  "price": 599.99,
+  "type": "Product"
+}
+
+### 5. Customer role is insufficient to manage products -> expected 403
+POST {{host}}/api/products
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "name": "Customer forbidden product",
+  "price": 599.99,
+  "type": "Product"
+}
+
+### 6. Customer cannot read customer records -> expected 403
+GET {{host}}/api/customers
+Authorization: Bearer {{customerToken}}
+Accept: application/json
+
+### 7. Login seeded Administrator; copy accessToken as adminToken
+POST {{host}}/api/identity/login
+Content-Type: application/json
+
+{
+  "email": "{{adminEmail}}",
+  "password": "{{adminPassword}}"
+}
+
+### 8. Register Manager candidate; custom register initially assigns Customer role
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{managerEmail}}",
+  "password": "{{managerPassword}}",
+  "displayName": "Lab 5 Manager"
+}
+
+### 9. Administrator assigns Manager role (replace managerUserId with registration response id)
+POST {{host}}/api/admin/users/{{managerUserId}}/roles
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "role": "Manager"
+}
+
+### 10. Login Manager after role assignment; copy accessToken as managerToken
+POST {{host}}/api/identity/login
+Content-Type: application/json
+
+{
+  "email": "{{managerEmail}}",
+  "password": "{{managerPassword}}"
+}
+
+### 11. Manager may create product -> expected 201
+POST {{host}}/api/products
+Authorization: Bearer {{managerToken}}
+Content-Type: application/json
+
+{
+  "name": "Manager product",
+  "price": 1299.99,
+  "type": "Laptop",
+  "brand": "DemoBrand",
+  "ram": 16,
+  "processor": "Demo CPU"
+}
+
+### 12. Manager may read customers -> expected 200
+GET {{host}}/api/customers
+Authorization: Bearer {{managerToken}}
+Accept: application/json
+
+### 13. Manager cannot delete customer -> expected 403 (Administrator only)
+DELETE {{host}}/api/customers/{{customerId}}
+Authorization: Bearer {{managerToken}}
+
+### 14. Manager cannot assign roles -> expected 403
+POST {{host}}/api/admin/users/{{managerUserId}}/roles
+Authorization: Bearer {{managerToken}}
+Content-Type: application/json
+
+{
+  "role": "Customer"
+}
+
+### 15. Current user / assigned roles
+GET {{host}}/api/auth/me
+Authorization: Bearer {{managerToken}}
+Accept: application/json
+
+### 16. Refresh token using Identity's built-in endpoint
+POST {{host}}/api/identity/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}

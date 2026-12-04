@@ -1,0 +1,73 @@
+@baseUrl = http://localhost:5101
+@productId = 00000000-0000-0000-0000-000000000000
+@customerId = 00000000-0000-0000-0000-000000000000
+
+### 1. List products (expected 200)
+GET {{baseUrl}}/api/products?page=1&pageSize=10
+
+### 2. Create a laptop (expected 201; copy response id into @productId above)
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+  "name": "Test Laptop",
+  "price": 42999,
+  "type": "Laptop",
+  "brand": "Lenovo",
+  "ram": 16,
+  "processor": "AMD Ryzen 7"
+}
+
+### 3. Read product by id (replace @productId with returned id; expected 200)
+GET {{baseUrl}}/api/products/{{productId}}
+
+### 4. Update product (replace @productId; expected 204)
+PUT {{baseUrl}}/api/products/{{productId}}
+Content-Type: application/json
+
+{
+  "name": "Test Laptop Updated",
+  "price": 41999,
+  "type": "Laptop",
+  "brand": "Lenovo",
+  "ram": 32,
+  "processor": "AMD Ryzen 7"
+}
+
+### 5. Missing product (expected 404)
+GET {{baseUrl}}/api/products/00000000-0000-0000-0000-000000000000
+
+### 6. List customers (expected 200)
+GET {{baseUrl}}/api/customers?page=1&pageSize=10
+
+### 7. Create a customer (expected 201; copy response id into @customerId above)
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "Test Customer",
+  "email": "test.customer@example.com",
+  "age": 22
+}
+
+### 8. Read customer by id (replace @customerId; expected 200)
+GET {{baseUrl}}/api/customers/{{customerId}}
+
+### 9. Update customer (replace @customerId; expected 204)
+PUT {{baseUrl}}/api/customers/{{customerId}}
+Content-Type: application/json
+
+{
+  "name": "Test Customer Updated",
+  "email": "test.customer@example.com",
+  "age": 23
+}
+
+### 10. Missing customer (expected 404)
+GET {{baseUrl}}/api/customers/00000000-0000-0000-0000-000000000000
+
+### 11. Delete product (replace @productId; expected 204 unless referenced by an order item)
+DELETE {{baseUrl}}/api/products/{{productId}}
+
+### 12. Delete customer (replace @customerId; expected 204)
+DELETE {{baseUrl}}/api/customers/{{customerId}}
