@@ -1,11 +1,14 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OnlineShop.Common.Services;
+using OnlineShop.Infrastructure.Identity;
 using OnlineShop.Infrastructure.Models;
 using OnlineShop.REST.Models;
 
 namespace OnlineShop.REST.Controllers;
 
 [ApiController]
+[Authorize(Roles = AppRoles.Manager + "," + AppRoles.Administrator)]
 [Route("api/customers")]
 [Produces("application/json")]
 public sealed class CustomersController : ControllerBase
@@ -79,6 +82,7 @@ public sealed class CustomersController : ControllerBase
 
     /// <summary>Deletes an existing customer.</summary>
     [HttpDelete("{id:guid}")]
+    [Authorize(Roles = AppRoles.Administrator)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(Guid id)

@@ -1,6 +1,8 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using OnlineShop.Common.Services;
+using OnlineShop.Infrastructure.Identity;
 using OnlineShop.Infrastructure.Models;
 using OnlineShop.REST.Models;
 
@@ -44,6 +46,7 @@ public sealed class ProductsController : ControllerBase
 
     /// <summary>Creates a new product.</summary>
     [HttpPost]
+    [Authorize(Roles = AppRoles.Manager + "," + AppRoles.Administrator)]
     [ProducesResponseType(typeof(ProductResponseModel), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<ProductResponseModel>> Create(ProductCreateModel model)
@@ -80,6 +83,7 @@ public sealed class ProductsController : ControllerBase
 
     /// <summary>Updates an existing product. Its inheritance type cannot be changed.</summary>
     [HttpPut("{id:guid}")]
+    [Authorize(Roles = AppRoles.Manager + "," + AppRoles.Administrator)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -119,6 +123,7 @@ public sealed class ProductsController : ControllerBase
 
     /// <summary>Deletes an existing product.</summary>
     [HttpDelete("{id:guid}")]
+    [Authorize(Roles = AppRoles.Manager + "," + AppRoles.Administrator)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(Guid id)
